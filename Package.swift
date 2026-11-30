@@ -18,8 +18,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "Pendo",
-            url: "https://software.mobile.pendo.io/artifactory/ios-sdk-release/3.15.0.13880/pendo-ios-sdk-xcframework.3.15.0.13880.zip",
-            checksum: "912cead4a7c8db4918b68c0f9a0ce3b041c597c8b9f8326202d226fdaa6c461a"
+            url: "https://software.mobile.pendo.io/artifactory/ios-sdk-release/3.15.1.14041/pendo-ios-sdk-xcframework.3.15.1.14041.zip",
+            checksum: "6be2b995f48f18c695d6e3408d55e94382a05a58bf39d31ac934ddef61581e3c"
         ),
     ]
 )
