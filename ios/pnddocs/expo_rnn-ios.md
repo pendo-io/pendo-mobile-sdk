@@ -55,7 +55,9 @@ This configuration enables Pendo to enter pair mode to tag Pages and Features.
 
 #### Swift Package Manager (SPM) Support (React Native >= 0.75)
 
-By default, `rn-pendo-sdk` uses CocoaPods to resolve the Pendo iOS SDK. If you are using React Native >= 0.75 and want to resolve the Pendo iOS SDK via Swift Package Manager (SPM), you can explicitly opt-in:
+**`rn-pendo-sdk` 3.15.1 and later:** SPM is the default on React Native >= 0.75. No additional steps are needed.
+
+**`rn-pendo-sdk` 3.13.3 - 3.15.0:** `rn-pendo-sdk` uses CocoaPods to resolve the Pendo iOS SDK by default. If you are using React Native >= 0.75 and want to resolve the Pendo iOS SDK via Swift Package Manager (SPM), you can explicitly opt-in:
 
 Add `"ios-use-spm": true` to your plugin properties:
 ```json
