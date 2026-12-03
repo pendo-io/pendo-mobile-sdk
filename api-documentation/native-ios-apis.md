@@ -3,7 +3,8 @@
 > [!IMPORTANT]
 >The `setup` API must be called before the `startSession` API. <br> 
 > All other APIs must be called after both the `setup` and `startSession` APIs, otherwise they will be ignored. <br>
->The `setDebugMode` API is the exception to that rule and may be called anywhere in the code.
+>The `setDebugMode` API is the exception to that rule and may be called anywhere in the code.<br>
+>The [track without a session](#track-without-a-session) API is also an exception: `setup` must have run once on the device, but not in the current process.
 
 > [!TIP]
 >Checkout out these sample apps integrated with Pendo:
@@ -19,6 +20,7 @@
 [setAccountData](#setaccountdata) ⇒ `void` <br>
 [endSession](#endsession) ⇒ `void` <br>
 [track](#track) ⇒ `void` <br>
+[track (without a session)](#track-without-a-session) ⇒ `void` <br>
 [screenContentChanged](#screencontentchanged) ⇒ `void` <br>
 [pauseGuides](#pauseguides) ⇒ `void` <br>
 [resumeGuides](#resumeguides) ⇒ `void` <br>
@@ -355,6 +357,68 @@ func track(_ event: String, properties: [AnyHashable : Any]?)
 ```swift
 var trackEventProperties = ["theme": "Dark Mode"]
 PendoManager.shared().track("App Opened", properties: trackEventProperties);
+```
+</details>
+
+
+### `track` (without a session)
+
+```swift
+func track(trackEventSecret: String,
+           event: String,
+           properties: [AnyHashable : Any]?,
+           visitorId: String,
+           accountId: String?)
+```
+
+>Sends a track event straight to Pendo without a session, for example before `setup` or `startSession` runs in this launch. Available from SDK 3.15.2.
+
+> [!NOTE]
+>`setup` must have run at least once on the device, with the Pendo kill switch off; `setup` and `startSession` are not needed in the current process. After that, this API doesn't check the kill switch. While a session is running, use [track](#track): this API doesn't trigger guides.
+
+> [!IMPORTANT]
+>**You must provide the Track Event Shared Secret.**<br>
+>Where to get it: in Pendo, open your app > **App Details** > **Basic Settings** > **Track Event Shared Secret** > **Show**, and copy the value. It is not the Scheme ID or the Public App ID on the same page. The SDK can't find it by itself; pass it on every call.<br>
+>About the secret: anyone who extracts it from your app can send track events to your app in Pendo. It can't read your Pendo data. Keeping it safe is your responsibility. The SDK never logs or saves it.<br>
+>You are responsible for giving notice and getting user consent for the data you send with this API.
+
+<details>
+<summary> <b>Details</b><i> - Click to expand or collapse</i></summary><br>
+<b>Class</b>: PendoManager<br>
+<b>Kind</b>: class method<br>
+<b>Returns</b>: void<br>
+<br>
+
+| Param  | Type | Description |
+| :---: | :---: | :--- |
+| trackEventSecret | String | The Track Event Shared Secret from Pendo: App Details > Basic Settings > Track Event Shared Secret > Show. Not the Scheme ID or Public App ID. See above |
+| event | String | The track event name. Spaces at the start and end are removed |
+| properties | [AnyHashable : Any]? | Additional metadata to be sent as part of the track event (optional). The same rules as `track` apply |
+| visitorId | String | The visitor of the event. Use the same ID as in `startSession` |
+| accountId | String? | The visitor's account (optional) |
+
+<b>Notes:</b>
+- This API only sends a track event. The SDK has no push notification logic: which callback to call it from, which event names to use, and not sending the same event twice are up to your app.
+- The call returns right away and never throws. The SDK sends the event in the background. There is no result completion.
+- The SDK keeps the app running in the background until the send ends, so you can finish your background work right after the call. If iOS ends the background time before the send ends, the send fails with `Background time expired`; if the background time already ran out when the call starts, nothing is sent.
+- Short problems (cannot connect, DNS error, not connected, HTTP 429 or 503) are retried up to 2 times. One 10 s limit covers the whole send, retries included. Nothing is stored offline.
+- The result is written to the console (Xcode console, or Console.app with the device connected), also in release builds: `[Pendo] track sent: <event>` or `[Pendo] track failed: <reason>`.
+- In Pendo, these events have the source `api` and no country or region.
+
+| Failure reason in the console | Meaning |
+| :--- | :--- |
+| `Pendo setup has not run on this device yet` | Run `setup` once on the device first |
+| `event, trackEventSecret and visitorId are required` | A required parameter is empty |
+| `Invalid properties` | The properties can't be sent as JSON |
+| `Network error: ...` | No connection, a timeout, or another network problem |
+| `HTTP <code>` | Pendo answered with an error, for example for a wrong secret |
+| `Timed out after 10 s` | Pendo didn't answer within 10 s, retries included |
+| `Background time expired` | iOS ended the background time before the event was sent |
+
+<b>Example:</b>
+
+```swift
+PendoManager.shared().track(trackEventSecret: trackEventSecret, event: "Order Shipped", properties: ["orderId": orderId], visitorId: visitorId, accountId: accountId)
 ```
 </details>
 
