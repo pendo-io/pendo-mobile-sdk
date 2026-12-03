@@ -949,11 +949,9 @@ NotificationCenter.default.removeObserver(self,
 <b>Example</b>:
 
 ```swift
-let startedFromLocalData = Notification.Name("kPNDDidStartFromLocalDataNotification")
-
 NotificationCenter.default.addObserver(self, 
     selector: #selector(self.methodOfReceivedNotification(notification:)), 
-    name: startedFromLocalData, 
+    name: NSNotification.Name.pndDidStartFromLocalData, 
     object: nil)
 
 @objc func methodOfReceivedNotification(notification: Notification) {
@@ -964,7 +962,7 @@ NotificationCenter.default.addObserver(self,
 
 deinit {
 NotificationCenter.default.removeObserver(self, 
-    name: startedFromLocalData, 
+    name: NSNotification.Name.pndDidStartFromLocalData, 
     object: nil)
 }
 ```
