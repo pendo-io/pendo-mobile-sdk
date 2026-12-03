@@ -216,7 +216,7 @@ reference for [iOS](/ios/pnddocs/offline-support-ios.md) and
 | Anonymous visitors | No offline guides. Analytics are still saved and sent later. |
 | First use of a device | The first launch must be online. If it isn't, Pendo doesn't start until a launch reaches Pendo. |
 | Snoozed guides | Snooze isn't applied offline. |
-| Initialization callbacks | The SDK's "initialized" notification or callback fires only after an online start, not when the session starts from saved data. |
+| Initialization callbacks | The SDK's "initialized" notification or callback fires only after an online start, not when the session starts from saved data. On iOS, `kPNDDidStartFromLocalDataNotification` is posted instead; see the [iOS API reference](../api-documentation/native-ios-apis.md#kpnddidstartfromlocaldatanotification). |
 | Wi-Fi with a sign-in page | On a hotel or airport network that hasn't been signed in to, the SDK may try to reach Pendo instead of starting from saved data, so offline guides might not show for that launch. |
 | Xamarin Forms | Not supported. |
 
