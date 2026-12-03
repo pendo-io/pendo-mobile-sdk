@@ -302,10 +302,17 @@ Pendo.setup(
 interface PendoInitCallback {
     fun onInitComplete()
     fun onInitFailed()
+    fun onStartedFromLocalData() {}
 }
 ```
 
-Receives SDK initialization results. Both methods are invoked on the main thread.
+Receives SDK initialization results. All methods are invoked on the main thread.
+
+| Method | Description |
+| :--- | :--- |
+| `onInitComplete()` | The SDK initialized and Pendo's server responded. |
+| `onInitFailed()` | SDK initialization failed. |
+| `onStartedFromLocalData()` | **iOS only.** Called each time a session starts from saved data, when [offline mode](/other/offline-mode.md) is on and Pendo's server isn't reached. `onInitComplete()` is not called for such a start, and collection runs as usual. Never called on Android. Optional to override. Available from iOS SDK 3.15.2. |
 
 ## Compose tracking APIs
 
