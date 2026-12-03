@@ -371,7 +371,7 @@ func track(trackEventSecret: String,
            accountId: String?)
 ```
 
->Sends a track event when no Pendo session is running, for example from background code such as a push handler or a background job. Available from SDK 3.15.2.
+>Sends a track event straight to Pendo without a session, for example before `setup` or `startSession` runs in this launch. Available from SDK 3.15.2.
 
 > [!NOTE]
 >`setup` must have run at least once on the device, with the Pendo kill switch off; `setup` and `startSession` are not needed in the current process. After that, this API doesn't check the kill switch. While a session is running, use [track](#track): this API doesn't trigger guides.
@@ -398,8 +398,9 @@ func track(trackEventSecret: String,
 | accountId | String? | The visitor's account (optional) |
 
 <b>Notes:</b>
+- This API only sends a track event. The SDK has no push notification logic: which callback to call it from, which event names to use, and not sending the same event twice are up to your app.
 - The call returns right away and never throws. The SDK sends the event in the background. There is no result completion.
-- The SDK keeps the app running in the background until the send ends, so you can finish your background work right after the call, for example by calling a push handler's `completionHandler`. If iOS ends the background time before the send ends, the send fails with `Background time expired`; if the background time already ran out when the call starts, nothing is sent.
+- The SDK keeps the app running in the background until the send ends, so you can finish your background work right after the call. If iOS ends the background time before the send ends, the send fails with `Background time expired`; if the background time already ran out when the call starts, nothing is sent.
 - Short problems (cannot connect, DNS error, not connected, HTTP 429 or 503) are retried up to 2 times. One 10 s limit covers the whole send, retries included. Nothing is stored offline.
 - The result is written to the console (Xcode console, or Console.app with the device connected), also in release builds: `[Pendo] track sent: <event>` or `[Pendo] track failed: <reason>`.
 - In Pendo, these events have the source `api` and no country or region.
@@ -418,26 +419,6 @@ func track(trackEventSecret: String,
 
 ```swift
 PendoManager.shared().track(trackEventSecret: trackEventSecret, event: "Order Shipped", properties: ["orderId": orderId], visitorId: visitorId, accountId: accountId)
-```
-
-<b>Example: push notifications</b>
-
-- "Push Received" needs a background push (`content-available: 1`). iOS may delay these pushes and never delivers them to an app the user swiped away, so it is best effort.
-- To get "Push Dismissed", the notification category must use `.customDismissAction`.
-- Notification Service Extensions are not supported yet.
-
-```swift
-func userNotificationCenter(_ center: UNUserNotificationCenter,
-                            didReceive response: UNNotificationResponse,
-                            withCompletionHandler completionHandler: @escaping () -> Void) {
-    let event = response.actionIdentifier == UNNotificationDismissActionIdentifier ? "Push Dismissed" : "Push Opened"
-    PendoManager.shared().track(trackEventSecret: trackEventSecret,
-                                event: event,
-                                properties: ["campaignId": response.notification.request.content.userInfo["campaignId"] ?? ""],
-                                visitorId: visitorId,
-                                accountId: accountId)
-    completionHandler()
-}
 ```
 </details>
 
