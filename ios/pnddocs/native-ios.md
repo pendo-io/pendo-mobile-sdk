@@ -356,6 +356,8 @@ _Why aren't some elements being tagged correctly in SwiftUI?_
 
 * **Tagging elements inside Overlays**: The Pendo SDK automatically detects and tags elements within most SwiftUI `Overlays`. However, if you find that elements inside an overlay are not taggable, it may be because the overlay is not part of the top-most view controller's hierarchy. In these rare cases, you can enable the `pendoOptions.scanFromRootViewController` flag. This allows the SDK to scan from the root view controller, making overlay content accessible. Be aware that this performs a deeper scan of the view hierarchy and may impact performance, so use it only when necessary.
 
+* **Transparent overlay window stays key after dismiss**: Some apps use a custom `UIWindow` (for example a floating assistant) that remains the key window after the overlay UI is closed, while touches still pass through to the main app. Pendo then screen-scans that empty overlay instead of your dashboard — page capture and tagging can look stuck on the wrong screen until the user touches the main window again. Enable [`ignorePassthroughKeyWindow`](/api-documentation/native-ios-apis.md#ignorepassthroughkeywindow) on the `PendoOptions` you pass to `setup` (iOS SDK 3.15.1+). Default is off; turn it on only when you see this pattern.
+
 **Using Our API** : <br>
 - [`pendoTag("your-tag")`](/api-documentation/native-ios-apis.md#viewpendotag) - Attaches a unique, stable identifier to a View so Pendo reports clicks on it under the supplied tag. Example:
   ```swift
