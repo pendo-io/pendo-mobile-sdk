@@ -185,9 +185,13 @@ WithPendoModal(ModalComponent)
 >Supported modal types:
 >- React Native built-in `<Modal>`
 >- `@gorhom/bottom-sheet` BottomSheetModal (v4 and v5)
+>- `@gorhom/bottom-sheet` BottomSheet (v5, from SDK 3.15.2)
 >- `react-native-modalize` Modalize
 >- `react-native-modal` ReactNativeModal
 >- `react-native-modals` Modal / BottomModal
+
+> [!NOTE]
+>A `BottomSheet` wrapped with `WithPendoModal` is a separate page whenever it is open, at any snap point. A `BottomSheet` that is not wrapped is part of the screen it is on, and its elements are tracked on that screen's page.
 
 <details>    <summary> <b>Details</b><i> - Click to expand or collapse</i></summary>
 
@@ -213,6 +217,10 @@ const PendoModal = WithPendoModal(Modal);
 // @gorhom/bottom-sheet BottomSheetModal
 import {BottomSheetModal} from '@gorhom/bottom-sheet';
 const PendoBottomSheetModal = WithPendoModal(BottomSheetModal);
+
+// @gorhom/bottom-sheet BottomSheet (v5)
+import BottomSheet from '@gorhom/bottom-sheet';
+const PendoBottomSheet = WithPendoModal(BottomSheet);
 
 // react-native-modalize
 import {Modalize} from 'react-native-modalize';
