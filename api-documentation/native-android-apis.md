@@ -4,7 +4,7 @@
 >The `setup` API must be called before the `startSession` API. <br> 
 > All other APIs must be called after both the `setup` and `startSession` APIs, otherwise they will be ignored. <br>
 >The `setDebugMode` API is the exception to that rule and may be called anywhere in the code.<br>
->The [track without a session](#track-without-a-session) API is also an exception: `setup` must have run once on the device, but not in the current process.
+>The [track without a session](#track-without-a-session) API is also an exception: `setup` must have run once on the device since the app was installed, but not in the current process.
 
 ### Pendo APIs
 [setup](#setup) ⇒ `void` <br>
@@ -287,7 +287,7 @@ static void track(@NonNull Context context,
 >Sends a track event when no Pendo session is running, for example from background code such as a push handler or a background job. Available from SDK 3.15.2.
 
 > [!NOTE]
->`Pendo.setup` must have run at least once on the device, with the Pendo kill switch off; `setup` and `startSession` are not needed in the current process. After that, this API doesn't check the kill switch. While a session is running, use [track](#track): this API doesn't trigger guides.
+>`setup` must have run at least once on the device since the app was installed, with the Pendo kill switch off; `setup` and `startSession` are not needed in the current process. After that, this API doesn't check the kill switch. While a session is running, use [track](#track): this API doesn't trigger guides.
 
 > [!IMPORTANT]
 >**You must provide the Track Event Shared Secret.**<br>
@@ -311,44 +311,12 @@ static void track(@NonNull Context context,
 | visitorId | String | The visitor of the event. Use the same ID as in `startSession` |
 | accountId | String | The visitor's account (optional) |
 
-<b>Notes:</b>
-- The call returns right away and never throws. The SDK sends the event in the background. There is no result callback.
-- The result is written to Logcat with the tag `Pendo`: `Pendo API | track sent: <event>` or `... failed: <reason>`.
-- If Android stops your process before the send ends, the event is lost. With a working network the send usually takes well under a second.
-- Short problems (no connection, DNS error, HTTP 429 or 503) are retried up to 2 times. One 10 s limit covers the whole send, retries included. Nothing is stored offline.
-- In Pendo, these events have the source `api` and no country or region.
-
-| Failure reason in Logcat | Meaning |
-| :--- | :--- |
-| `Pendo.setup has not run on this device yet` | Run `setup` once on the device first |
-| `eventName and visitorId are required` / `context and trackEventSecret are required` | A required parameter is empty |
-| `Invalid properties` | The properties can't be sent as JSON (for example `Double.NaN`) |
-| `Network error: ...` | No connection, a timeout, or another network problem |
-| `HTTP <code>` | Pendo answered with an error, for example for a wrong secret |
-| `Timed out after 10 s` | Pendo didn't answer within 10 s, retries included |
-
 <b>Example:</b>
 
 ```java
 Map<String, Object> properties = new HashMap<>();
 properties.put("orderId", orderId);
 Pendo.track(context, TRACK_EVENT_SECRET, "Order Shipped", properties, visitorId, accountId);
-```
-
-<b>Example: push notifications</b>
-
-Send the push with **high priority**. For a normal-priority push, Android Doze can block the network while the device is idle, and the event is lost. The event is also lost when Data Saver is on or the app's battery setting is "Restricted".
-
-```java
-public class MyMessagingService extends FirebaseMessagingService {
-    @Override
-    public void onMessageReceived(@NonNull RemoteMessage message) {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put("campaignId", message.getData().get("campaignId"));
-        Pendo.track(this, TRACK_EVENT_SECRET, "Push Received", properties, visitorId, accountId);
-        // Show the notification as usual.
-    }
-}
 ```
 </details>
 
