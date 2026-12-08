@@ -185,7 +185,7 @@ WithPendoModal(ModalComponent)
 >Supported modal types:
 >- React Native built-in `<Modal>`
 >- `@gorhom/bottom-sheet` BottomSheetModal (v4 and v5)
->- `@gorhom/bottom-sheet` BottomSheet (v5, from SDK 3.15.2)
+>- `@gorhom/bottom-sheet` BottomSheet (v4 and v5, from SDK 3.15.2)
 >- `react-native-modalize` Modalize
 >- `react-native-modal` ReactNativeModal
 >- `react-native-modals` Modal / BottomModal
