@@ -51,7 +51,6 @@
 ### NSNotifications
 [kPNDDidSuccessfullyInitializeSDKNotification](#kpnddidsuccessfullyinitializesdknotification) <br>
 [kPNDErrorInitializeSDKNotification](#kpnderrorinitializesdknotification) <br>
-[kPNDDidStartFromLocalDataNotification](#kpnddidstartfromlocaldatanotification) <br>
 
 ### JWT APIs
 [jwt.startSession](#jwtstartsession) ⇒ `void` <br>
@@ -929,40 +928,6 @@ NotificationCenter.default.addObserver(self,
 deinit {
 NotificationCenter.default.removeObserver(self, 
     name: NSNotification.Name.pndErrorInitializeSDK, 
-    object: nil)
-}
-```
-</details>
-
-### `kPNDDidStartFromLocalDataNotification`
-
->An NSNotification will be sent once per session start when [offline mode](../other/offline-mode.md) is on and the session starts from saved data, without reaching Pendo's server.
-
->`kPNDDidSuccessfullyInitializeSDKNotification` is not sent for such a start, so it keeps meaning that Pendo's server responded. Use this notification to tell an offline (saved data) start from an online one.
-
->The notification is posted on the main thread. It is not sent for the Setup API, and it is not sent again if the SDK goes back online later in the same session.
-
-<details>    <summary> <b>Details</b><i> - Click to expand or collapse</i></summary>
-
-<br>
-
-<b>Example</b>:
-
-```swift
-NotificationCenter.default.addObserver(self, 
-    selector: #selector(self.methodOfReceivedNotification(notification:)), 
-    name: NSNotification.Name.pndDidStartFromLocalData, 
-    object: nil)
-
-@objc func methodOfReceivedNotification(notification: Notification) {
-    // your code here
-}
-
-// optional - if callback is no longer relevant
-
-deinit {
-NotificationCenter.default.removeObserver(self, 
-    name: NSNotification.Name.pndDidStartFromLocalData, 
     object: nil)
 }
 ```
