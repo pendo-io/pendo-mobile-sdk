@@ -1178,6 +1178,46 @@ PendoManager.shared().setup("your.app.key", with: options)
 
 <br>
 
+### `ignorePassthroughKeyWindow`
+
+```objc
+@property (nonatomic) BOOL ignorePassthroughKeyWindow;
+```
+
+>When a custom `UIWindow` overlay stays the key window after its content is dismissed — but still passes touches through to the app below — the Pendo SDK may screen-scan and tag that empty overlay instead of your main app window. Wrong page IDs, missing elements, and stale captures are typical symptoms.
+>
+>Set `ignorePassthroughKeyWindow` to `YES` so key-window resolution skips a transparent passthrough key window and uses the underlying interactive app window. Default is `NO` (legacy behavior: the key window wins).
+>
+>Available in iOS SDK **3.15.1** and later. Native iOS only; not exposed through React Native or Flutter `pendoOptions`.
+
+<details><summary> <b>Details</b><i> - Click to expand or collapse</i></summary>
+
+<br>
+
+<b>Class</b>: PendoOptions<br>
+<b>Type</b>: BOOL<br>
+<b>Default</b>: NO<br>
+
+<b>Example (Swift)</b>:
+
+```swift
+let options = PendoOptions()
+options.ignorePassthroughKeyWindow = true
+PendoManager.shared().setup("your.app.key", with: options)
+```
+
+<b>Example (Objective-C)</b>:
+
+```objc
+PendoOptions *options = [[PendoOptions alloc] init];
+options.ignorePassthroughKeyWindow = YES;
+[[PendoManager sharedManager] setup:@"your.app.key" with:options];
+```
+
+</details>
+
+<br>
+
 ## Session Replay — Privacy Configuration
 
 > Session Replay privacy presets are configured server-side: masking all captured text, or masking input fields only. Under both presets, input fields (`UITextField`, `UITextView`) are masked by default. The APIs below let you override that default on a per-view basis — natively on both UIKit and SwiftUI.
