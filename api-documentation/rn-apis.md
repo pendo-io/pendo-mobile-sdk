@@ -185,9 +185,17 @@ WithPendoModal(ModalComponent)
 >Supported modal types:
 >- React Native built-in `<Modal>`
 >- `@gorhom/bottom-sheet` BottomSheetModal (v4 and v5)
+>- `@gorhom/bottom-sheet` BottomSheet (v4 and v5, from SDK 3.15.2)
 >- `react-native-modalize` Modalize
 >- `react-native-modal` ReactNativeModal
 >- `react-native-modals` Modal / BottomModal
+>- `react-native-paper` Modal / Dialog (from SDK 3.15.2)
+
+> [!NOTE]
+>A `BottomSheet` wrapped with `WithPendoModal` is a separate page whenever it is open, at any snap point. A `BottomSheet` that is not wrapped is part of the screen it is on, and its elements are tracked on that screen's page.
+
+> [!NOTE]
+>From SDK 3.15.2, the wrapped component keeps the static members of the original, so `PendoDialog.Title`, `PendoDialog.Content` and `PendoDialog.Actions` work. They are typed when you call `WithPendoModal(Dialog)` without type arguments.
 
 <details>    <summary> <b>Details</b><i> - Click to expand or collapse</i></summary>
 
@@ -214,6 +222,10 @@ const PendoModal = WithPendoModal(Modal);
 import {BottomSheetModal} from '@gorhom/bottom-sheet';
 const PendoBottomSheetModal = WithPendoModal(BottomSheetModal);
 
+// @gorhom/bottom-sheet BottomSheet (v5)
+import BottomSheet from '@gorhom/bottom-sheet';
+const PendoBottomSheet = WithPendoModal(BottomSheet);
+
 // react-native-modalize
 import {Modalize} from 'react-native-modalize';
 const PendoModalize = WithPendoModal(Modalize);
@@ -225,6 +237,17 @@ const PendoReactNativeModal = WithPendoModal(ReactNativeModal);
 // react-native-modals
 import {Modal as RNModal} from 'react-native-modals';
 const PendoRNModal = WithPendoModal(RNModal);
+
+// react-native-paper Modal and Dialog (render them inside a Paper Portal, as usual)
+import {Modal as PaperModal, Dialog} from 'react-native-paper';
+const PendoPaperModal = WithPendoModal(PaperModal);
+const PendoDialog = WithPendoModal(Dialog);
+
+<PendoDialog visible={visible} onDismiss={hideDialog}>
+    <PendoDialog.Title>Title</PendoDialog.Title>
+    <PendoDialog.Content>{/* Dialog content */}</PendoDialog.Content>
+    <PendoDialog.Actions>{/* Dialog buttons */}</PendoDialog.Actions>
+</PendoDialog>
 
 // Replace the original modal tag with the Pendo-wrapped version
 <PendoModal>
