@@ -12,6 +12,7 @@
 [setAccountData](#setaccountdata) ⇒ `void` <br>
 [endSession](#endsession) ⇒ `void` <br>
 [track](#track) ⇒ `void` <br>
+[track (without a session)](#track-without-a-session) ⇒ `void` <br>
 [screenContentChanged](#screencontentchanged) ⇒ `void` <br>
 [sendClickAnalytic](#sendclickanalytic) ⇒ `void` <br>
 [pauseGuides](#pauseguides) ⇒ `void` <br>
@@ -276,6 +277,60 @@ static void track(String eventName, @Nullable Map<String, Object> properties)
 HashMap trackEventProperties = new HashMap<>();
 trackEventProperties.put("Theme", "Dark Mode");
 Pendo.track("App Opened", trackEventProperties);
+```
+</details>
+
+
+### `track` (without a session)
+
+```java
+static void track(@NonNull Context context,
+                  @NonNull String trackEventSecret,
+                  @NonNull String eventName,
+                  @Nullable Map<String, Object> properties,
+                  @NonNull String visitorId,
+                  @Nullable String accountId)
+```
+
+>Sends a track event when no Pendo session is running, for example from background code such as a push handler or a background job. Available from SDK 3.15.2.
+
+> [!NOTE]
+>Call `setup` at least once since the app was installed. After that, this API works without `setup` or `startSession` in the current app launch.
+
+> [!IMPORTANT]
+>**This API needs your app's Track Event Shared Secret.** Pass it as `trackEventSecret` on every call.
+>1. In Pendo, open your app > **App Details** > **Basic Settings** > **Track Event Shared Secret** > **Show**.
+>2. Copy the value. It is not the Scheme ID or the Public App ID.
+>3. Store it securely in your app, and read it from there when you call this API (see the example).
+>
+><img src="images/track-event-shared-secret.png" alt="App Details > Basic Settings, with the Track Event Shared Secret row and its Show link marked" width="600">
+>
+>About the secret: anyone who extracts it from your app can send track events to your app in Pendo. It can't read your Pendo data. Keeping it safe is your responsibility. The SDK never logs or saves it.<br>
+>You are responsible for giving notice and getting user consent for the data you send with this API.
+
+<details>
+<summary> <b>Details</b><i> - Click to expand or collapse</i></summary><br>
+<b>Class</b>: Pendo<br>
+<b>Kind</b>: static method<br>
+<b>Returns</b>: void<br>
+<br>
+
+| Param  | Type | Description |
+| :---: | :---: | :--- |
+| context | Context | Any context of the application |
+| trackEventSecret | String | The Track Event Shared Secret. Store it securely; see the IMPORTANT note above |
+| eventName | String | The track event name. Spaces at the start and end are removed |
+| properties | Map<String, Object> | Additional metadata to be sent as part of the track event (optional). Values that are not strings, numbers, booleans, lists, arrays or maps are sent as their `toString()` value |
+| visitorId | String | The visitor of the event. Use the same ID as in `startSession` |
+| accountId | String | The visitor's account (optional) |
+
+<b>Example:</b>
+
+```java
+String trackEventSecret = MyApp.getTrackEventSecret(); // your code: read the secret from where you securely store it in your app.
+Map<String, Object> properties = new HashMap<>();
+properties.put("orderId", orderId);
+Pendo.track(context, trackEventSecret, "Order Shipped", properties, visitorId, accountId);
 ```
 </details>
 
