@@ -404,7 +404,7 @@ func track(trackEventSecret: String,
 <b>Example:</b>
 
 ```swift
-let trackEventSecret = MyApp.trackEventSecret() // your code: read the secret from where your app keeps it
+let trackEventSecret = MyApp.trackEventSecret() // your code: read the secret from where you securely store it in your app.
 PendoManager.shared().track(trackEventSecret: trackEventSecret, event: "Order Shipped", properties: ["orderId": orderId], visitorId: visitorId, accountId: accountId)
 ```
 </details>
