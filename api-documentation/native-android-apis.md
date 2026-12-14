@@ -318,7 +318,7 @@ static void track(@NonNull Context context,
 <b>Example:</b>
 
 ```java
-String trackEventSecret = MyApp.getTrackEventSecret(); // your code: read the secret from where your app keeps it
+String trackEventSecret = MyApp.getTrackEventSecret(); // your code: read the secret from where you securely store it in your app.
 Map<String, Object> properties = new HashMap<>();
 properties.put("orderId", orderId);
 Pendo.track(context, trackEventSecret, "Order Shipped", properties, visitorId, accountId);
