@@ -3,8 +3,7 @@
 > [!IMPORTANT]
 >The `setup` API must be called before the `startSession` API. <br> 
 > All other APIs must be called after both the `setup` and `startSession` APIs, otherwise they will be ignored. <br>
->The `setDebugMode` API is the exception to that rule and may be called anywhere in the code.<br>
->The [track without a session](#track-without-a-session) API is also an exception: `setup` must have run once on the device since the app was installed, but not in the current process.
+>The `setDebugMode` API is the exception to that rule and may be called anywhere in the code.
 
 > [!TIP]
 >Checkout out these sample apps integrated with Pendo:
@@ -374,11 +373,16 @@ func track(trackEventSecret: String,
 >Sends a track event when no Pendo session is running, for example from background code such as a push handler or a background job. Available from SDK 3.15.2.
 
 > [!NOTE]
->`setup` must have run at least once on the device since the app was installed, with the Pendo kill switch off; `setup` and `startSession` are not needed in the current process. After that, this API doesn't check the kill switch. While a session is running, use [track](#track): this API doesn't trigger guides.
+>Call `setup` at least once since the app was installed. After that, this API works without `setup` or `startSession` in the current app launch.
 
 > [!IMPORTANT]
->**You must provide the Track Event Shared Secret.**<br>
->Where to get it: in Pendo, open your app > **App Details** > **Basic Settings** > **Track Event Shared Secret** > **Show**, and copy the value. It is not the Scheme ID or the Public App ID on the same page. The SDK can't find it by itself; pass it on every call.<br>
+>**This API needs your app's Track Event Shared Secret.** Pass it as `trackEventSecret` on every call.
+>1. In Pendo, open your app > **App Details** > **Basic Settings** > **Track Event Shared Secret** > **Show**.
+>2. Copy the value. It is not the Scheme ID or the Public App ID.
+>3. Store it securely in your app, and read it from there when you call this API (see the example).
+>
+><img src="images/track-event-shared-secret.png" alt="App Details > Basic Settings, with the Track Event Shared Secret row and its Show link marked" width="600">
+>
 >About the secret: anyone who extracts it from your app can send track events to your app in Pendo. It can't read your Pendo data. Keeping it safe is your responsibility. The SDK never logs or saves it.<br>
 >You are responsible for giving notice and getting user consent for the data you send with this API.
 
@@ -391,7 +395,7 @@ func track(trackEventSecret: String,
 
 | Param  | Type | Description |
 | :---: | :---: | :--- |
-| trackEventSecret | String | The Track Event Shared Secret from Pendo: App Details > Basic Settings > Track Event Shared Secret > Show. Not the Scheme ID or Public App ID. See above |
+| trackEventSecret | String | The Track Event Shared Secret. Store it securely; see the IMPORTANT note above |
 | event | String | The track event name. Spaces at the start and end are removed |
 | properties | [AnyHashable : Any]? | Additional metadata to be sent as part of the track event (optional). The same rules as `track` apply |
 | visitorId | String | The visitor of the event. Use the same ID as in `startSession` |
@@ -400,6 +404,7 @@ func track(trackEventSecret: String,
 <b>Example:</b>
 
 ```swift
+let trackEventSecret = MyApp.trackEventSecret() // your code: read the secret from where your app keeps it
 PendoManager.shared().track(trackEventSecret: trackEventSecret, event: "Order Shipped", properties: ["orderId": orderId], visitorId: visitorId, accountId: accountId)
 ```
 </details>
