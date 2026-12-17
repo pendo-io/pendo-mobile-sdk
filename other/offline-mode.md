@@ -178,8 +178,69 @@ should reach users wherever they are.
    replaced with the latest ones.
 
 **How long saved guides last.** Each online session refreshes the saved guides. A saved guide that
-hasn't been refreshed online for **5 days** isn't shown. A guide that's no longer published, or no
-longer targets the visitor, is removed after the next online session.
+hasn't been refreshed online for **5 days** (the default) isn't shown. A guide that's no longer
+published, or no longer targets the visitor, is removed after the next online session.
+
+To change the 5 days, pass `guideTTLSeconds` in the setup options:
+
+- The value is in whole seconds. A missing value, a value that isn't a number, or a value under
+  1 second keeps the 5-day default.
+- It's one setting for the whole app. It applies to every saved guide; you can't set it per guide.
+- It's counted from the last time the device got the guide online.
+- Like `offlineMode`, it's read once, when `setup` runs.
+
+| Platform | Key | SDK version |
+|---|---|---|
+| iOS | `guideTTLSeconds` in `PendoOptions.configs` | 3.15.4 and later. Earlier 3.15 releases read the key `guideTTL`, and later releases still read `guideTTL` when `guideTTLSeconds` isn't set. |
+| Android | `guideTTLSeconds` (`Pendo.PendoOptions.GUIDE_TTL_SECONDS`) in the additional options | 3.15.0 and later |
+
+<details open><summary><b>Native iOS</b></summary>
+
+```swift
+let options = PendoOptions()
+options.offlineMode = true
+options.configs = NSMutableDictionary(dictionary: ["guideTTLSeconds": 2 * 24 * 60 * 60]) // 2 days
+PendoManager.shared().setup("your.app.key", with: options)
+```
+
+```objc
+PendoOptions *options = [[PendoOptions alloc] init];
+options.offlineMode = YES;
+options.configs = [@{@"guideTTLSeconds": @(2 * 24 * 60 * 60)} mutableCopy]; // 2 days
+[[PendoManager sharedManager] setup:@"your.app.key" withOptions:options];
+```
+</details>
+
+<details><summary><b>Native Android</b></summary>
+
+```java
+Map<String, Object> additionalOptions = new HashMap<>();
+additionalOptions.put(Pendo.PendoOptions.GUIDE_TTL_SECONDS, 2 * 24 * 60 * 60); // 2 days
+Pendo.PendoOptions options = new Pendo.PendoOptions.Builder()
+        .setOfflineMode(true)
+        .setAdditionalOptions(additionalOptions)
+        .build();
+Pendo.setup(this, "your.app.key", options, null);
+```
+
+```kotlin
+val options = Pendo.PendoOptions.Builder()
+    .setOfflineMode(true)
+    .setAdditionalOptions(mapOf(Pendo.PendoOptions.GUIDE_TTL_SECONDS to 2 * 24 * 60 * 60)) // 2 days
+    .build()
+Pendo.setup(this, "your.app.key", options, null)
+```
+</details>
+
+<details><summary><b>React Native and Expo</b></summary>
+
+The same key works on both platforms. On iOS it needs Pendo iOS SDK 3.15.4 or later.
+
+```typescript
+const navigationOptions = {library: NavigationLibraryType.ReactNavigation};
+PendoSDK.setup('your.app.key', navigationOptions, {offlineMode: true, guideTTLSeconds: 2 * 24 * 60 * 60});
+```
+</details>
 
 **Several visitors on one device.** Guides and display counts are kept separately for each visitor
 and account, so one visitor's dismissals never affect another's. Each visitor needs their own online
