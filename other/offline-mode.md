@@ -191,7 +191,7 @@ To change the 5 days, pass `guideTTLSeconds` in the setup options:
 
 | Platform | Key | SDK version |
 |---|---|---|
-| iOS | `guideTTLSeconds` in `PendoOptions.configs` | 3.15.4 and later. Earlier 3.15 releases read the key `guideTTL`, and later releases still read `guideTTL` when `guideTTLSeconds` isn't set. |
+| iOS | `guideTTLSeconds` in `PendoOptions.configs` | 3.15.3 and later. Earlier 3.15 releases read the key `guideTTL`, and later releases still read `guideTTL` when `guideTTLSeconds` isn't set. |
 | Android | `guideTTLSeconds` (`Pendo.PendoOptions.GUIDE_TTL_SECONDS`) in the additional options | 3.15.0 and later |
 
 <details open><summary><b>Native iOS</b></summary>
@@ -234,7 +234,7 @@ Pendo.setup(this, "your.app.key", options, null)
 
 <details><summary><b>React Native and Expo</b></summary>
 
-The same key works on both platforms. On iOS it needs Pendo iOS SDK 3.15.4 or later.
+The same key works on both platforms. On iOS it needs Pendo iOS SDK 3.15.3 or later.
 
 ```typescript
 const navigationOptions = {library: NavigationLibraryType.ReactNavigation};

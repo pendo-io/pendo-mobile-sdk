@@ -1225,7 +1225,7 @@ options.offlineMode = true
 PendoManager.shared().setup("your.app.key", with: options)
 ```
 
-A saved guide stays valid for 5 days after the device last got it online. To change that for every guide in the app, set `guideTTLSeconds` in `configs`, in whole seconds (SDK 3.15.4+; earlier 3.15 releases read the key `guideTTL`). A value under 1 second, or one that isn't a number, keeps 5 days. See [How long saved guides last](/other/offline-mode.md#how-a-session-works).
+A saved guide stays valid for 5 days after the device last got it online. To change that for every guide in the app, set `guideTTLSeconds` in `configs`, in whole seconds (SDK 3.15.3+; earlier 3.15 releases read the key `guideTTL`). A value under 1 second, or one that isn't a number, keeps 5 days. See [How long saved guides last](/other/offline-mode.md#how-a-session-works).
 
 ```swift
 options.configs = NSMutableDictionary(dictionary: ["guideTTLSeconds": 2 * 24 * 60 * 60]) // 2 days
