@@ -4,14 +4,14 @@
 > Use this guide when your Android and iOS applications share UI with Compose Multiplatform. If your KMP project uses platform-native UI, follow the [Kotlin Multiplatform with native UI guide](/other/kotlin-multiplatform-native-ui.md).
 
 > [!NOTE]
-> Pendo Compose Multiplatform support is currently available as a beta. The following integration instructions are relevant for Pendo CMP SDK `3.14.x`.
+> Pendo Compose Multiplatform support is currently available as a beta. The following integration instructions are relevant for Pendo CMP SDK `3.15.x`.
 
 > [!IMPORTANT]
 > Requirements:
 > - Kotlin `2.1.0` or higher
 > - Compose Multiplatform `1.8.0` or higher
 > - Supported Compose UI versions up to `1.12`
-> - Pendo iOS SDK `3.14.x` (must match the CMP SDK minor version)
+> - Pendo iOS SDK `3.15.x` (must match the CMP SDK minor version)
 > - iOS deployment target `13.0` or higher
 > - Android `minSdk 21` or higher
 >
@@ -67,7 +67,7 @@ Add the CMP SDK to `commonMain` in the shared KMP module's `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            api("com.pendo:pendo-cmp:3.14.1")
+            api("com.pendo:pendo-cmp:3.15.+")
         }
     }
 }
@@ -77,7 +77,7 @@ Apply the Pendo compatibility plugin to the same shared KMP module:
 
 ```kotlin
 plugins {
-    id("com.pendo.cmp.compat") version "3.14.1"
+    id("com.pendo.cmp.compat") version "3.15.+"
 }
 ```
 
@@ -99,7 +99,7 @@ listOf(
     target.binaries.framework {
         baseName = "Shared" // Use your framework name
         isStatic = true
-        export("com.pendo:pendo-cmp:3.14.1")
+        export("com.pendo:pendo-cmp:3.15.+")
     }
 }
 ```
@@ -111,13 +111,13 @@ The native Pendo iOS SDK must be installed separately.
 #### CocoaPods
 
 1. Open the `Podfile`.
-2. Add `pod 'Pendo', '~> 3.14.1'`.
+2. Add `pod 'Pendo', '~> 3.15.0'`.
 
 #### Swift Package Manager
 
 1. In Xcode, select **File > Add Package Dependencies**.
 2. Enter `https://github.com/pendo-io/pendo-mobile-sdk`.
-3. Select **Up to Next Minor Version** and a `3.14.x` version.
+3. Select **Up to Next Minor Version** and a `3.15.x` version.
 
 No separate native SDK installation is required for Android.
 

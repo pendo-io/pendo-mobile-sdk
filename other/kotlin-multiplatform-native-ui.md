@@ -3,7 +3,7 @@
 This guide integrates Pendo into both targets of a Kotlin Multiplatform (KMP) app that uses platform-native UI: Jetpack Compose or Views on Android, and SwiftUI or UIKit on iOS.
 
 > [!NOTE]
-> These instructions use Pendo Android and iOS SDK `3.14.x`.
+> These instructions use Pendo Android and iOS SDK `3.15.x`.
 
 > [!IMPORTANT]
 > Native-UI KMP apps integrate the Pendo Android and iOS SDKs in their respective application targets. For shared Compose UI, use the [Compose Multiplatform guide](/other/compose-multiplatform.md).
@@ -70,7 +70,7 @@ KMP projects normally use Gradle Kotlin DSL (`.gradle.kts`). Groovy dependency s
 
     ```kotlin
     dependencies {
-        implementation("sdk.pendo.io:pendoIO:3.14.+") {
+        implementation("sdk.pendo.io:pendoIO:3.15.+") {
             isChanging = true
         }
     }
@@ -254,14 +254,14 @@ Use one of these package managers:
 
 1. In Xcode, select **File > Add Package Dependencies**.
 2. Enter `https://github.com/pendo-io/pendo-mobile-sdk`.
-3. Select **Up to Next Minor Version** from `3.14.0` and add the `Pendo` product to the iOS app target.
+3. Select **Up to Next Minor Version** from `3.15.0` and add the `Pendo` product to the iOS app target.
 
 #### CocoaPods
 
 Add the following to the iOS app's `Podfile`, then install the pods:
 
 ```ruby
-pod 'Pendo', '~> 3.14.0'
+pod 'Pendo', '~> 3.15.0'
 ```
 
 ### Set up Pendo and start an iOS session
