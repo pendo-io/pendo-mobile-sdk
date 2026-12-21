@@ -9,6 +9,7 @@ If this repo embeds Flutter as a module inside a native host app (hybrid mode) r
 Any one of these found anywhere in the repo means Pendo is already installed — stop per Phase 3, change nothing:
 
 - `pendo_sdk:` under `dependencies:` in `pubspec.yaml`
+- `pendo_sdk_ui:` under `dependencies:` in `pubspec.yaml`
 - `import 'package:pendo_sdk/pendo_sdk.dart'` in any `.dart` file
 - `PendoSDK.setup(` call anywhere (normally an entry point under `lib/` — `main.dart`, or a per-flavor `main_<flavor>.dart`)
 - `PendoSDK.startSession(` call anywhere
@@ -25,6 +26,22 @@ flutter pub add pendo_sdk
 ```
 
 This edits `pubspec.yaml` and fetches the package in one step (no separate `flutter pub get` needed). **Pendo's docs never show a version constraint** — the getting-started guides only ever show the bare `flutter pub add pendo_sdk` command, with no version anywhere in the example. Running that command still writes a caret-pinned version into `pubspec.yaml` (e.g. `pendo_sdk: ^3.13.5`) — that's `pub add`'s own normal behavior, and the pin it produces is correct and expected, not something to "fix" back to unpinned afterward. What the docs not showing a version constraint actually rules out is picking one yourself: never hand-write a version constraint into `pubspec.yaml` (e.g. typing in `^3.5.0`) — none is sourced, and inventing one would misrepresent what Pendo's docs actually say. Let `pub add` choose the version; never type one yourself. Source: `ios/pnddocs/flutter-ios.md`, `android/pnddocs/flutter-android.md`.
+
+### Companion package `pendo_sdk_ui` (only for `material_ui` / `cupertino_ui` apps)
+
+Read `pubspec.yaml`. If `material_ui:` or `cupertino_ui:` is listed under `dependencies:`, the app also needs the companion package `pendo_sdk_ui`. Add it right after `pendo_sdk`, the same way:
+
+```bash
+flutter pub add pendo_sdk_ui
+```
+
+If neither package is listed there, do not add `pendo_sdk_ui`: apps on the Flutter SDK's own `material` / `cupertino` libraries don't need it.
+
+- Same rule as above: let `pub add` choose the version, never type one yourself. Pub keeps the two packages on the same minor on its own, because each `pendo_sdk_ui` accepts only a `pendo_sdk` of its own minor (`pendo_sdk_ui` 3.15.x works with any `pendo_sdk` 3.15.x from 3.15.3).
+- No code change: `pendo_sdk_ui` registers itself when the app starts. Do not add an import or a `PendoSdkUi.register()` call to the app. The only place that call belongs is `test/flutter_test_config.dart`, and only if the user asks for widget-test support.
+- It needs Flutter 3.44 or later. An app that already depends on `material_ui` or `cupertino_ui` is normally on 3.44+ already. If `pub add` fails with pub's SDK version error, stop and report it; do not edit the `environment:` constraint.
+
+Source: `android/pnddocs/flutter-android.md` and `ios/pnddocs/flutter-ios.md` (Step 1), `other/flutter-notes-known-issues-limitations.md` ("pendo_sdk_ui for material_ui and cupertino_ui").
 
 Android additionally needs the Maven repository block (same as native Android) in the **project-level** Android build file — `android/build.gradle` (Groovy) or `android/build.gradle.kts` (Kotlin DSL); a Flutter app's Android head may use either. Add it wherever the project already declares its repositories (that build file, or `android/settings.gradle[.kts]`'s `dependencyResolutionManagement` block on newer templates) — match the existing project's pattern, don't invent a new one. **Both candidates are under `android/`.** A Flutter app's Gradle root is `android/`, not the repo root: `android/settings.gradle[.kts]` is the settings file Gradle actually evaluates for the Android head, while a repo-root `settings.gradle` either does not exist or belongs to something else entirely (an enclosing monorepo, a melos/pub workspace). Editing a repo-root file here changes nothing about the Android build and leaves the real one untouched.
 
@@ -366,6 +383,8 @@ Verbatim source for Flutter/Dart: `Flutter: ">=3.22.0"`, `SDK (Dart): ">=3.4.0 <
 
 **iOS deployment target is not directly sourced for Flutter.** Pendo's Flutter docs restate the Android native floor explicitly but never separately restate an iOS deployment-target floor for Flutter. Native iOS's own documented floor (`iOS 11`, confirmed independently by the SDK's `Package.swift`: `platforms: [.iOS(.v11)]`) almost certainly still applies underneath, since Flutter's iOS plugin wraps the same native SDK — but treat that as inherited by implication, not a directly-sourced Flutter-specific claim. This matches `SKILL.md` Phase 4's note on this exact point; do not restate it there as if newly confirmed.
 
+`pendo_sdk_ui` (only for `material_ui` / `cupertino_ui` apps) needs Flutter ≥ 3.44, a higher floor than `pendo_sdk`'s own 3.22.0. Source: Step 1 of the same two files.
+
 iOS dependency manager: CocoaPods by default. Swift Package Manager is available as an opt-in but requires Flutter ≥ 3.24 on the host app — a separately higher floor than the plugin's own 3.22.0 minimum, relevant only if opting into SPM.
 
 `migration-docs/flutter-2.x-to-3.x-migration.md` and `other/native-with-flutter-components.md` state the same `3.22.0`/`3.4.0` floors.
@@ -381,7 +400,7 @@ For finding the app's real `visitorId`/`accountId` and choosing where in the app
 
 ## Files this typically touches
 
-- `pubspec.yaml` — add the `pendo_sdk` dependency
+- `pubspec.yaml` — add the `pendo_sdk` dependency, and `pendo_sdk_ui` when the app depends on `material_ui` or `cupertino_ui`
 - every terminal entry point under `lib/` (`main.dart` and/or `main_<flavor>.dart` — see "Find every entry point first") — the `setup()` call
 - wherever the root widget's `build()` and the router live (often `lib/main.dart`) — navigation-observer/listener wiring, `PendoActionListener` wrap
 - `android/build.gradle` or `android/build.gradle.kts` — Maven repository block
