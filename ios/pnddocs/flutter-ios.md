@@ -27,6 +27,10 @@
 ## Step 1. Add Pendo dependency 
 In the root folder of your flutter app add the Pendo package: `flutter pub add pendo_sdk`.
 
+If the app uses the `material_ui` or `cupertino_ui` packages, also add the companion package `pendo_sdk_ui`: `flutter pub add pendo_sdk_ui`.
+
+`pendo_sdk_ui` registers itself when the app starts, so there is no code to add. It needs Flutter 3.44 or later. Keep it on the same minor version as `pendo_sdk`: `pendo_sdk_ui` 3.15.x works with any `pendo_sdk` 3.15.x from 3.15.3. See [pendo_sdk_ui](/other/flutter-notes-known-issues-limitations.md#pendo_sdk_ui-for-material_ui-and-cupertino_ui) for details.
+
 ### iOS dependency manager
 
 The Pendo Flutter plugin supports both **CocoaPods** and **Swift Package Manager (SPM)** for iOS. Flutter automatically uses whichever your host app is configured for — the plugin is fully compatible with either, and you do not need to change anything in the plugin itself.
@@ -353,6 +357,11 @@ class _CUSTOM_STATEFULL_WIDGET_STATE extends State<CUSTOM_STATEFULL_WIDGET> impl
 
 ## Session Replay privacy configuration
 Use the `PendoSRPrivacy` wrapper widget (or its `.applyPendoSRPrivacy()` extension method) to control how individual widgets and subtrees are captured in Session Replay, on top of the `maxPrivacy`/`onlyInput` presets. See [Session Replay — Privacy Configuration](/api-documentation/flutter-apis.md#session-replay--privacy-configuration) in the API documentation for the full reference and examples.
+
+Painted widgets and blurs (`pendo_sdk` 3.15.3 and later):
+- App-painted toggles and the app's own `CustomPaint` drawings are recorded automatically and follow the image (`img`) privacy selector. Text that a painter draws itself, for example an "ON"/"OFF" label drawn with `TextPainter`, is not text-masked: a painter that draws text is left unrecorded, and an app-painted toggle is recorded as pixels.
+- A blur (`ImageFiltered`) changes only how the replay looks. The text under it is still recorded. To hide values, use the privacy selectors, not a blur.
+- If Session Replay can't draw one of your custom painters, record it as a cached image with [`setSnapshotableWidgetTypes`](/api-documentation/flutter-apis.md#setsnapshotablewidgettypes). The image holds everything the painter draws, text included: text masking doesn't reach it, but the `img` selector does. Don't snapshot a painter that draws values you need masked unless images are masked or blocked.
 
 ## Limitations
 - [Notes, Known Issues & Limitations](/other/flutter-notes-known-issues-limitations.md).
