@@ -27,6 +27,10 @@
 ## Step 1. Add Pendo dependency 
 In the root folder of your flutter app add the Pendo package: `flutter pub add pendo_sdk`.
 
+On Flutter 3.44 or later, we recommend also adding the companion package `pendo_sdk_ui`, especially in new apps. Your app needs it as soon as it, or a package it depends on, shows widgets from the `material_ui` or `cupertino_ui` packages. To add it: `flutter pub add pendo_sdk_ui`.
+
+`pendo_sdk_ui` registers itself when the app starts, so there is no code to add. Keep it on the same minor version as `pendo_sdk`: `pendo_sdk_ui` 3.15.x works with any `pendo_sdk` 3.15.x from 3.15.3. See [pendo_sdk_ui](/other/flutter-notes-known-issues-limitations.md#pendo_sdk_ui-for-material_ui-and-cupertino_ui) for details.
+
 ### iOS dependency manager
 
 The Pendo Flutter plugin supports both **CocoaPods** and **Swift Package Manager (SPM)** for iOS. Flutter automatically uses whichever your host app is configured for — the plugin is fully compatible with either, and you do not need to change anything in the plugin itself.
@@ -353,6 +357,12 @@ class _CUSTOM_STATEFULL_WIDGET_STATE extends State<CUSTOM_STATEFULL_WIDGET> impl
 
 ## Session Replay privacy configuration
 Use the `PendoSRPrivacy` wrapper widget (or its `.applyPendoSRPrivacy()` extension method) to control how individual widgets and subtrees are captured in Session Replay, on top of the `maxPrivacy`/`onlyInput` presets. See [Session Replay — Privacy Configuration](/api-documentation/flutter-apis.md#session-replay--privacy-configuration) in the API documentation for the full reference and examples.
+
+Painted widgets and blurs (`pendo_sdk` 3.15.3 and later):
+- App-painted toggles and the app's own `CustomPaint` drawings are recorded automatically and follow the image (`img`) privacy selector. Where text is masked, `CustomPaint` drawings are left out. A `CustomPaint` that draws text itself, for example a label drawn with `TextPainter`, is left unrecorded. An app-painted toggle that draws text, for example an "ON"/"OFF" label, is recorded without its image where text is masked; a toggle that draws no text, or whose text isn't masked, is recorded as an image.
+- A `CustomPaint` the user draws on, such as a signature field, isn't recorded by default. A finished signature that is only shown is recorded, so to hide it, wrap it in `PendoSRPrivacy` with the `mask` or `block` action.
+- A blur (`ImageFiltered`) changes only how the replay looks. The text under it is still recorded. To hide values, use the privacy selectors, not a blur.
+- If Session Replay can't draw one of your custom painters, record it as a cached image with [`setSnapshotableWidgetTypes`](/api-documentation/flutter-apis.md#setsnapshotablewidgettypes). Where its text is masked, including text it paints itself, a registered widget is recorded without its image, and so is one that holds typed text or blocked content. Under `maxPrivacy`, for example, a registered chart with text labels is not in the replay as an image. Letters drawn as paths and text inside an image file aren't recognized as text: hide those with the `block` action or the `img` selector.
 
 ## Limitations
 - [Notes, Known Issues & Limitations](/other/flutter-notes-known-issues-limitations.md).
