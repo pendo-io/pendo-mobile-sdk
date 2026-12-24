@@ -1,0 +1,5 @@
+Config/Pendo.local.xcconfig
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/

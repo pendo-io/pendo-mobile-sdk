@@ -1,0 +1,19 @@
+// Pendo configuration for the Pendo Showcase sample app.
+//
+// Find both values in Pendo under:
+//   Settings > Subscription settings > (your app) > App Details
+//
+// PENDO_APP_KEY   - the "Public App ID" (API key) passed to PendoManager.setup.
+// PENDO_SCHEME_ID - the full pairing "Scheme ID", including the "pendo-" prefix
+//                   (for example pendo-a1b2c3d4). Used for tagging/pairing mode.
+//
+// Values left as placeholders are detected at runtime: the app still runs, shows a
+// "Pendo not configured" banner, and lets you paste a key in Profile > Pendo Console.
+//
+// Tip: to keep real keys out of git, put overrides in Pendo.local.xcconfig
+// (git-ignored); it is included last and wins.
+
+PENDO_APP_KEY = YOUR_API_KEY_HERE
+PENDO_SCHEME_ID = pendo-YOUR_SCHEME_ID_HERE
+
+#include? "Pendo.local.xcconfig"
