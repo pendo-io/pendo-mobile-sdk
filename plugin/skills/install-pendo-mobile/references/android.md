@@ -169,15 +169,9 @@ Substitute `<urlScheme>` with the real, already-resolved `urlScheme` value — n
 
 Check the app module's `build.gradle[.kts]` release `buildTypes` block for `minifyEnabled true` (Groovy) or `isMinifyEnabled = true` (Kotlin DSL). If **absent**, skip this step entirely — do not touch `proguard-rules.pro`.
 
-If **present**, append Pendo's full ProGuard/R8 configuration below to the app module's `proguard-rules.pro` (the file referenced by that same `buildTypes` block's `proguardFiles`) — this is the complete, verbatim contents of `android/pnddocs/pendo-proguard.cfg`, not a partial excerpt. Skipping any of the `-keep`/`-keepattributes` rules below risks R8 stripping or obfuscating Pendo's own SDK classes in the release build specifically: the app still builds and runs fine in debug, so the breakage only surfaces in production.
+If **present**, append Pendo's ProGuard/R8 configuration below to the app module's `proguard-rules.pro` (the file referenced by that same `buildTypes` block's `proguardFiles`) — this is the contents of `android/pnddocs/pendo-proguard.cfg` without its two blanket rules, `-keep class sdk.pendo.io.** { *; }` and `-keep class external.sdk.pendo.io.** { *; }`. Do not add the two blanket rules: the SDK's AAR brings its own keep rules (2.10.0 and later), and Gradle applies them. If the app's file already has those two lines, leave them and tell the user they can delete them. Skipping any of the `-keep`/`-keepattributes` rules below risks R8 stripping or obfuscating Pendo's own SDK classes in the release build specifically: the app still builds and runs fine in debug, so the breakage only surfaces in production.
 
 ```
-# Keep all non obfuscated classes under Pendo SDK core code in .aar
--keep class sdk.pendo.io.** { *; }
-
-# Keep all non obfuscated classes under external libs in .aar
--keep class external.sdk.pendo.io.** { *; }
-
 # Keep all views - names and listed methods for
 # dynamic views initialisation, predicate rules...
 -keep public class * extends android.view.View {
