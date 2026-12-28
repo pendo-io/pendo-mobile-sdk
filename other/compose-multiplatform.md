@@ -10,7 +10,7 @@
 > Requirements:
 > - Kotlin `2.1.0` or higher
 > - Compose Multiplatform `1.8.0` or higher
-> - Supported Compose UI versions up to `1.12`
+> - Supported Compose UI versions up to `1.13`
 > - Pendo iOS SDK `3.15.x` (must match the CMP SDK minor version)
 > - iOS deployment target `13.0` or higher
 > - Android `minSdk 21` or higher
@@ -416,7 +416,7 @@ Box(
 
 - Automatic navigation tracking supports Jetpack Compose Navigation (Navigation 2), Jetpack Navigation 3, and Slack Circuit. Other navigation libraries, including Voyager and Decompose, aren't currently supported.
 - Drawers and bottom sheets require `Modifier.pendoStateModifier()` for state tracking.
-- Compose UI versions through `1.12` are supported. Future Pendo CMP releases will add support for newer Compose UI versions.
+- Compose UI versions through `1.13` are supported. Future Pendo CMP releases will add support for newer Compose UI versions.
 - The native Pendo iOS SDK must use the same major and minor version as the CMP SDK.
 
 ## Developer documentation
