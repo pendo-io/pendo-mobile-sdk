@@ -30,6 +30,10 @@
 [Safety rail](#safety-rail) <br>
 [Block behavior](#block-behavior) <br>
 
+**pendo_sdk_ui APIs**
+<br>
+[PendoSdkUi.register](#pendosdkuiregister) ⇒ `void` <br>
+
 ## PendoSDK APIs
 
 ### `setup`
@@ -571,3 +575,37 @@ For example, `PendoSRPrivacy(PNDSRPrivacyAction.block, child: PendoSRPrivacy(PND
 >- A blocked subtree (`PendoSRPrivacy(PNDSRPrivacyAction.block, ...)`) renders every descendant as its own gray placeholder — the layout is preserved, but content is never read and taps are never captured. Unconditionally terminal — no wrapper cancels a block on a nested subtree.
 >- Embedded media that Session Replay cannot safely capture — `WebView` and `VideoPlayer` widgets — is **always** rendered as a placeholder, the same as an explicit block. This system-level block cannot be cancelled either.
 >- Masking is text-only. To hide an image, video, or other non-text region, use `PendoSRPrivacy(PNDSRPrivacyAction.block, ...)` (or the existing block-images privacy configuration) instead of `mask`.
+
+## pendo_sdk_ui APIs
+
+`pendo_sdk_ui` is the companion package for apps built with `material_ui` or `cupertino_ui`. See [pendo_sdk_ui](/other/flutter-notes-known-issues-limitations.md#pendo_sdk_ui-for-material_ui-and-cupertino_ui).
+
+### `PendoSdkUi.register`
+
+```dart
+static void register()
+```
+
+>Registers `pendo_sdk_ui` with `pendo_sdk`. Apps don't need to call it: the package registers itself when the app starts. Call it yourself only where the plugin registrant doesn't run: in widget tests (`flutter test` skips it), and in add-to-app hosts that skip it, before `PendoSDK.setup()`. Calling it more than once is harmless.
+
+<details>
+    <summary> <b>Details</b><i> - Click to expand or collapse</i></summary><br>
+
+<b>Class</b>: PendoSdkUi<br>
+<b>Kind</b>: static method<br>
+<b>Returns</b>: void<br>
+<br>
+
+<b>Example</b>, in `test/flutter_test_config.dart`:
+
+```dart
+import 'dart:async';
+
+import 'package:pendo_sdk_ui/pendo_sdk_ui.dart';
+
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  PendoSdkUi.register();
+  await testMain();
+}
+```
+</details>
