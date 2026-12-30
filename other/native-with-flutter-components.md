@@ -82,7 +82,7 @@ Add the following `<uses-permission>` to the manifest in the `<manifest>` tag:
     ```
 
 4. Using ProGuard / R8  
-- If you are using **ProGuard**, the rules that need to be added to ProGuard can be found here: [pendo-proguard.cfg](/android/pnddocs/pendo-proguard.cfg).
+- If you are using **ProGuard**, the rules that need to be added to ProGuard can be found here: [pendo-proguard.cfg](/android/pnddocs/pendo-proguard.cfg). Leave out `-keep class sdk.pendo.io.** { *; }` and `-keep class external.sdk.pendo.io.** { *; }`: Pendo SDK 2.10.0 or later includes its own keep rules. If you already copied these two lines, you can delete them.
 
 
 - If you are using **ProGuard(D8/DX only)** to perform compile-time code optimization, and have `{Android SDK Location}/tools/proguard/proguard-android-optimize.txt`, add `!code/allocation/variable` to the `-optimizations` line in your `app/proguard-rules.pro` file. 

@@ -248,15 +248,9 @@ Replace `<URL_SCHEME>` with the resolved `urlScheme`. Source: `android/pnddocs/f
 
 **ProGuard/R8 — only when minification is enabled.** Check the Android head's app-module `build.gradle[.kts]` release `buildTypes` block for `minifyEnabled true` (Groovy) or `isMinifyEnabled = true` (Kotlin DSL). If **absent**, skip this step entirely — do not touch `android/app/proguard-rules.pro`.
 
-If **present**, append Pendo's full ProGuard/R8 configuration below to `proguard-rules.pro` — the complete, verbatim contents of `android/pnddocs/pendo-proguard.cfg`, not just the `-optimizations` line. Skipping any of the `-keep`/`-keepattributes` rules risks R8 stripping or obfuscating Pendo's own SDK classes in the release build specifically: the app still builds and runs fine in debug, so the breakage only surfaces in production.
+If **present**, append Pendo's ProGuard/R8 configuration below to `proguard-rules.pro` — the contents of `android/pnddocs/pendo-proguard.cfg` without its two blanket rules, `-keep class sdk.pendo.io.** { *; }` and `-keep class external.sdk.pendo.io.** { *; }`, not just the `-optimizations` line. Do not add the two blanket rules: the SDK's AAR brings its own keep rules (2.10.0 and later), and Gradle applies them. If the app's file already has those two lines, leave them and tell the user they can delete them. Skipping any of the `-keep`/`-keepattributes` rules risks R8 stripping or obfuscating Pendo's own SDK classes in the release build specifically: the app still builds and runs fine in debug, so the breakage only surfaces in production.
 
 ```
-# Keep all non obfuscated classes under Pendo SDK core code in .aar
--keep class sdk.pendo.io.** { *; }
-
-# Keep all non obfuscated classes under external libs in .aar
--keep class external.sdk.pendo.io.** { *; }
-
 # Keep all views - names and listed methods for
 # dynamic views initialisation, predicate rules...
 -keep public class * extends android.view.View {

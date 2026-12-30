@@ -35,7 +35,7 @@ Then `dotnet restore`, and pin what it picked: `dotnet list package` prints the 
 
 - `pendo-maui-binding-android` and `pendo-maui-binding-ios` are transitive dependencies of `pendo-maui` — never add either directly to the `.csproj`.
 - `pendo-xamarin-forms` is a different product (Xamarin.Forms, not MAUI) — documented in a separate doc set (`xamarin_forms-ios.md`/`xamarin_forms-android.md`/`xamarin-forms-apis.md`, distinct from the `xamarin_maui-*` files this reference is built from). Out of scope; do not confuse the two packages.
-- If the app enables R8/ProGuard for Android release builds, see **ProGuard/R8** below — do not skip it; the same keep rules native Android needs apply here too, MAUI's Android head embeds the same native SDK.
+- If the app enables R8/ProGuard for Android release builds, see **ProGuard/R8** below — do not skip it; MAUI's Android head embeds the same native SDK and needs all of its keep rules.
 
 ## Initialization
 
@@ -135,7 +135,7 @@ Substitute `<urlScheme>` with the real, already-resolved `urlScheme` value — n
 
 Check the Android head's `.csproj` for `<AndroidLinkTool>r8</AndroidLinkTool>` or `<AndroidLinkTool>proguard</AndroidLinkTool>` (optionally scoped to Release via a `Condition`), or `<AndroidEnableProguard>true</AndroidEnableProguard>` — MAUI's equivalent of Gradle's `minifyEnabled`/`isMinifyEnabled`; `.NET for Android Build Properties` documents both as opt-in, disabled by default. If **none** of these appear, skip this section entirely — do not add a ProGuard config file.
 
-If **present**, the Android head needs Pendo's full ProGuard/R8 configuration — the complete, verbatim contents of `android/pnddocs/pendo-proguard.cfg`, the same rule file native Android uses (MAUI's Android head embeds the same native SDK).
+If **present**, the Android head needs Pendo's full ProGuard/R8 configuration — the complete, verbatim contents of `android/pnddocs/pendo-proguard.cfg` (MAUI's Android head embeds the same native SDK). Unlike the Gradle platforms, MAUI needs the two blanket rules at the top (`sdk.pendo.io.**` and `external.sdk.pendo.io.**`): .NET 8-10 can drop the AAR's own keep rules on an incremental build, which strips Pendo classes with no warning.
 
 **Check for an existing config first, and append to it rather than replacing it.** Look for any file already listed in a `ProguardConfiguration` item (and, failing that, an existing `Platforms/Android/proguard.cfg`). If one exists, **append** Pendo's rules to it, exactly as `references/android.md` appends to a native project's `proguard-rules.pro` — overwriting it would silently drop the app's own keep rules, and because minification only runs in release builds the loss surfaces as a production-only crash, not a failed build. Only when no config exists at all should a new file be created. Either way place it under `Platforms/Android/` (e.g. `Platforms/Android/proguard.cfg`, alongside `AndroidManifest.xml`) and, if it is not already wired in, wire it up with a `ProguardConfiguration` MSBuild item — `.NET for Android` only applies `@(ProguardConfiguration)` files it's explicitly told about, unlike Gradle's convention-based `proguardFiles` lookup used by the other platforms:
 ```xml
@@ -227,7 +227,7 @@ If **present**, the Android head needs Pendo's full ProGuard/R8 configuration �
 ```
 Without it, D8/DX-time code optimization breaks the SDK. If a `-optimizations` line already exists in the file, append `!code/allocation/variable` to its existing flag list rather than adding a second, competing `-optimizations` line.
 
-Source: `android/pnddocs/pendo-proguard.cfg` (rule content, shared with native Android — MAUI's own docs point at this same file rather than restating the rules). The `AndroidLinkTool`/`AndroidEnableProguard`/`ProguardConfiguration` MSBuild mechanics are general `.NET for Android` tooling knowledge (Microsoft's own build-properties/build-items docs), not Pendo-specific — included here so this step is self-sufficient without a separate lookup.
+Source: `android/pnddocs/pendo-proguard.cfg` (rule content — MAUI's own docs point at this same file rather than restating the rules). The `AndroidLinkTool`/`AndroidEnableProguard`/`ProguardConfiguration` MSBuild mechanics are general `.NET for Android` tooling knowledge (Microsoft's own build-properties/build-items docs), not Pendo-specific — included here so this step is self-sufficient without a separate lookup.
 
 ## No Navigation Instrumentation
 
